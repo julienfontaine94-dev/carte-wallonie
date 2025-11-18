@@ -1,0 +1,120 @@
+<style>
+.map-container {
+  display: flex;
+  gap: 20px;
+  font-family: Arial, sans-serif;
+}
+#info {
+  width: 280px;
+  padding: 10px;
+  background: #fafafa;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+#info h2 { margin-top: 0; }
+.region:hover {
+  filter: brightness(1.15);
+  cursor: pointer;
+}
+</style>
+
+<div class="map-container">
+
+<!-- SVG AVEC LOGIQUE INTEGREE (autorisé par SharePoint) -->
+<svg id="wallonie" viewBox="0 0 800 600" width="65%">
+
+  <!-- Région 6 : Mons -->
+  <polygon class="region" data-id="6"
+    fill="#b56bbf"
+    points="70,160 80,90 220,70 320,110 300,220 210,260 110,240"></polygon>
+
+  <!-- Région 7 : Charleroi -->
+  <polygon class="region" data-id="7"
+    fill="#f2b441"
+    points="110,240 210,260 300,220 360,260 340,360 220,390 130,340"></polygon>
+
+  <!-- Région 8 : Namur Wavre -->
+  <polygon class="region" data-id="8"
+    fill="#7698e0"
+    points="320,110 460,90 560,130 520,240 420,260 360,260 300,220"></polygon>
+
+  <!-- Région 9 : Liège -->
+  <polygon class="region" data-id="9"
+    fill="#ef6a5b"
+    points="520,240 560,130 720,130 750,250 700,320 600,320 520,280"></polygon>
+
+  <!-- Région 10 : Arlon -->
+  <polygon class="region" data-id="10"
+    fill="#a8cd5f"
+    points="420,260 520,280 600,320 620,450 540,520 420,520 340,460 340,360"></polygon>
+
+  <!-- ÉTIQUETTES -->
+  <text x="150" y="170" fill="white" font-size="14" font-weight="bold">Région 6 - Mons</text>
+  <text x="170" y="330" fill="white" font-size="14" font-weight="bold">Région 7 - Charleroi</text>
+  <text x="370" y="190" fill="white" font-size="14" font-weight="bold">Région 8 - Namur Wavre</text>
+  <text x="580" y="230" fill="white" font-size="14" font-weight="bold">Région 9 - Liège</text>
+  <text x="430" y="420" fill="white" font-size="14" font-weight="bold">Région 10 - Arlon</text>
+
+  <!-- SCRIPT INVISIBLE DANS LE SVG (autorisé par SharePoint) -->
+  <script type="text/ecmascript"><![CDATA[
+    const info = parent.document.getElementById("info");
+
+    const data = {
+      6: {
+        nom: "Région 6 – Mons",
+        sites: [
+          { nom: "CLI MONS", adresse: "Adresse à compléter", responsable: "Responsable", mailbox: "mailbox.mons@exemple.be" },
+          { nom: "CLI Tournai", adresse: "Adresse à compléter", responsable: "Responsable", mailbox: "mailbox.tournai@exemple.be" }
+        ]
+      },
+      7: {
+        nom: "Région 7 – Charleroi",
+        sites: [
+          { nom: "CLI Charleroi", adresse: "Adresse à compléter", responsable: "Responsable", mailbox: "mailbox.charleroi@exemple.be" }
+        ]
+      },
+      8: {
+        nom: "Région 8 – Namur Wavre",
+        sites: [
+          { nom: "CLI Namur", adresse: "Adresse à compléter", responsable: "Responsable", mailbox: "mailbox.namur@exemple.be" },
+          { nom: "CLI Wavre", adresse: "Adresse à compléter", responsable: "Responsable", mailbox: "mailbox.wavre@exemple.be" }
+        ]
+      },
+      9: {
+        nom: "Région 9 – Liège",
+        sites: [{ nom: "CLI Liège", adresse: "Adresse à compléter", responsable: "Responsable", mailbox: "mailbox.liege@exemple.be" }]
+      },
+      10: {
+        nom: "Région 10 – Arlon",
+        sites: [{ nom: "CLI Arlon", adresse: "Adresse à compléter", responsable: "Responsable", mailbox: "mailbox.arlon@exemple.be" }]
+      }
+    };
+
+    document.querySelectorAll(".region").forEach(r => {
+      r.addEventListener("click", () => {
+        const id = r.getAttribute("data-id");
+        const d = data[id];
+
+        let html = `<h2>${d.nom}</h2>`;
+        d.sites.forEach((s, i) => {
+          html += `<h3>${i+1}. ${s.nom}</h3>
+                   <ul>
+                     <li>Adresse : ${s.adresse}</li>
+                     <li>Responsable : ${s.responsable}</li>
+                     <li>Mailbox : ${s.mailbox}</li>
+                   </ul>`;
+        });
+
+        info.innerHTML = html;
+      });
+    });
+  ]]></script>
+
+</svg>
+
+<div id="info">
+  <h2>Informations région</h2>
+  <p>Cliquez sur une région pour afficher les sites.</p>
+</div>
+
+</div>
