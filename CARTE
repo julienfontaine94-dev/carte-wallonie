@@ -1,120 +1,298 @@
-<style>
-.map-container {
-  display: flex;
-  gap: 20px;
-  font-family: Arial, sans-serif;
-}
-#info {
-  width: 280px;
-  padding: 10px;
-  background: #fafafa;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-}
-#info h2 { margin-top: 0; }
-.region:hover {
-  filter: brightness(1.15);
-  cursor: pointer;
-}
-</style>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Carte Wallonie – Régions</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
 
-<div class="map-container">
+    body {
+      background: #f3f3f3;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
 
-<!-- SVG AVEC LOGIQUE INTEGREE (autorisé par SharePoint) -->
-<svg id="wallonie" viewBox="0 0 800 600" width="65%">
+    .wrapper {
+      background: #ffffff;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      gap: 20px;
+      max-width: 1100px;
+      width: 100%;
+    }
 
-  <!-- Région 6 : Mons -->
-  <polygon class="region" data-id="6"
-    fill="#b56bbf"
-    points="70,160 80,90 220,70 320,110 300,220 210,260 110,240"></polygon>
+    .map-container {
+      flex: 2;
+      position: relative;
+    }
 
-  <!-- Région 7 : Charleroi -->
-  <polygon class="region" data-id="7"
-    fill="#f2b441"
-    points="110,240 210,260 300,220 360,260 340,360 220,390 130,340"></polygon>
+    .map-title {
+      margin-bottom: 10px;
+      font-weight: bold;
+      text-align: center;
+    }
 
-  <!-- Région 8 : Namur Wavre -->
-  <polygon class="region" data-id="8"
-    fill="#7698e0"
-    points="320,110 460,90 560,130 520,240 420,260 360,260 300,220"></polygon>
+    svg {
+      width: 100%;
+      border-radius: 8px;
+    }
 
-  <!-- Région 9 : Liège -->
-  <polygon class="region" data-id="9"
-    fill="#ef6a5b"
-    points="520,240 560,130 720,130 750,250 700,320 600,320 520,280"></polygon>
+    .region {
+      cursor: pointer;
+      stroke: #ffffff;
+      stroke-width: 2;
+      transition: transform 0.2s ease, filter 0.2s ease, stroke-width 0.2s ease;
+      transform-origin: center;
+    }
 
-  <!-- Région 10 : Arlon -->
-  <polygon class="region" data-id="10"
-    fill="#a8cd5f"
-    points="420,260 520,280 600,320 620,450 540,520 420,520 340,460 340,360"></polygon>
+    .region:hover {
+      filter: brightness(1.15);
+      transform: scale(1.03);
+      stroke-width: 3;
+    }
 
-  <!-- ÉTIQUETTES -->
-  <text x="150" y="170" fill="white" font-size="14" font-weight="bold">Région 6 - Mons</text>
-  <text x="170" y="330" fill="white" font-size="14" font-weight="bold">Région 7 - Charleroi</text>
-  <text x="370" y="190" fill="white" font-size="14" font-weight="bold">Région 8 - Namur Wavre</text>
-  <text x="580" y="230" fill="white" font-size="14" font-weight="bold">Région 9 - Liège</text>
-  <text x="430" y="420" fill="white" font-size="14" font-weight="bold">Région 10 - Arlon</text>
+    .region-label {
+      font-size: 14px;
+      font-weight: bold;
+      pointer-events: none;
+      fill: #ffffff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+    }
 
-  <!-- SCRIPT INVISIBLE DANS LE SVG (autorisé par SharePoint) -->
-  <script type="text/ecmascript"><![CDATA[
-    const info = parent.document.getElementById("info");
+    .info-panel {
+      flex: 1.3;
+      background: #fafafa;
+      border-radius: 8px;
+      padding: 15px 18px;
+      border: 1px solid #e1e1e1;
+    }
 
-    const data = {
-      6: {
-        nom: "Région 6 – Mons",
-        sites: [
-          { nom: "CLI MONS", adresse: "Adresse à compléter", responsable: "Responsable", mailbox: "mailbox.mons@exemple.be" },
-          { nom: "CLI Tournai", adresse: "Adresse à compléter", responsable: "Responsable", mailbox: "mailbox.tournai@exemple.be" }
-        ]
-      },
-      7: {
-        nom: "Région 7 – Charleroi",
-        sites: [
-          { nom: "CLI Charleroi", adresse: "Adresse à compléter", responsable: "Responsable", mailbox: "mailbox.charleroi@exemple.be" }
-        ]
-      },
-      8: {
-        nom: "Région 8 – Namur Wavre",
-        sites: [
-          { nom: "CLI Namur", adresse: "Adresse à compléter", responsable: "Responsable", mailbox: "mailbox.namur@exemple.be" },
-          { nom: "CLI Wavre", adresse: "Adresse à compléter", responsable: "Responsable", mailbox: "mailbox.wavre@exemple.be" }
-        ]
-      },
-      9: {
-        nom: "Région 9 – Liège",
-        sites: [{ nom: "CLI Liège", adresse: "Adresse à compléter", responsable: "Responsable", mailbox: "mailbox.liege@exemple.be" }]
-      },
-      10: {
-        nom: "Région 10 – Arlon",
-        sites: [{ nom: "CLI Arlon", adresse: "Adresse à compléter", responsable: "Responsable", mailbox: "mailbox.arlon@exemple.be" }]
-      }
-    };
+    .info-panel h2 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
 
-    document.querySelectorAll(".region").forEach(r => {
-      r.addEventListener("click", () => {
-        const id = r.getAttribute("data-id");
-        const d = data[id];
+    .info-panel h3 {
+      font-size: 16px;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
 
-        let html = `<h2>${d.nom}</h2>`;
-        d.sites.forEach((s, i) => {
-          html += `<h3>${i+1}. ${s.nom}</h3>
-                   <ul>
-                     <li>Adresse : ${s.adresse}</li>
-                     <li>Responsable : ${s.responsable}</li>
-                     <li>Mailbox : ${s.mailbox}</li>
-                   </ul>`;
-        });
+    .info-panel ul {
+      list-style: none;
+      margin-left: 10px;
+      margin-bottom: 10px;
+    }
 
-        info.innerHTML = html;
+    .info-panel li {
+      margin-bottom: 3px;
+      font-size: 14px;
+    }
+
+    .info-placeholder {
+      color: #777;
+      font-size: 14px;
+    }
+
+    .highlight-region-name {
+      font-weight: bold;
+      color: #cc0000;
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+  <!-- CARTE -->
+  <div class="map-container">
+    <div class="map-title">Carte simplifiée de la Wallonie</div>
+    <!-- Carte SVG stylisée (pas géographique à 100 %, mais découpée en 5 régions) -->
+    <svg viewBox="0 0 800 600">
+      <!-- Région 6 : Mons -->
+      <polygon
+        id="region-6"
+        class="region"
+        data-region="6"
+        fill="#b56bbf"
+        points="70,160 80,90 220,70 320,110 300,220 210,260 110,240"
+      ></polygon>
+
+      <!-- Région 7 : Charleroi -->
+      <polygon
+        id="region-7"
+        class="region"
+        data-region="7"
+        fill="#f2b441"
+        points="110,240 210,260 300,220 360,260 340,360 220,390 130,340"
+      ></polygon>
+
+      <!-- Région 8 : Namur Wavre -->
+      <polygon
+        id="region-8"
+        class="region"
+        data-region="8"
+        fill="#7698e0"
+        points="320,110 460,90 560,130 520,240 420,260 360,260 300,220"
+      ></polygon>
+
+      <!-- Région 9 : Liège -->
+      <polygon
+        id="region-9"
+        class="region"
+        data-region="9"
+        fill="#ef6a5b"
+        points="520,240 560,130 720,130 750,250 700,320 600,320 520,280"
+      ></polygon>
+
+      <!-- Région 10 : Arlon -->
+      <polygon
+        id="region-10"
+        class="region"
+        data-region="10"
+        fill="#a8cd5f"
+        points="420,260 520,280 600,320 620,450 540,520 420,520 340,460 340,360"
+      ></polygon>
+
+      <!-- Libellés -->
+      <text x="150" y="170" class="region-label">Région 6 - Mons</text>
+      <text x="170" y="330" class="region-label">Région 7 - Charleroi</text>
+      <text x="370" y="190" class="region-label">Région 8 - Namur Wavre</text>
+      <text x="580" y="230" class="region-label">Région 9 - Liège</text>
+      <text x="430" y="420" class="region-label">Région 10 - Arlon</text>
+    </svg>
+  </div>
+
+  <!-- PANNEAU D’INFOS -->
+  <div class="info-panel" id="info-panel">
+    <h2>Informations région</h2>
+    <p class="info-placeholder">
+      Survolez une région pour l’animer, puis cliquez pour afficher la liste
+      des sites (CLI, adresse, responsable, mailbox).
+    </p>
+  </div>
+</div>
+
+<script>
+  // Données des régions (exemples)
+  const regionData = {
+    6: {
+      nom: "Région 6 – Mons",
+      sites: [
+        {
+          nom: "CLI MONS",
+          adresse: "Adresse de livraison à compléter",
+          responsable: "Responsable à compléter",
+          mailbox: "mailbox.mons@exemple.be"
+        },
+        {
+          nom: "CLI Tournai",
+          adresse: "Adresse de livraison à compléter",
+          responsable: "Responsable à compléter",
+          mailbox: "mailbox.tournai@exemple.be"
+        }
+      ]
+    },
+    7: {
+      nom: "Région 7 – Charleroi",
+      sites: [
+        {
+          nom: "CLI Charleroi",
+          adresse: "Adresse de livraison à compléter",
+          responsable: "Responsable à compléter",
+          mailbox: "mailbox.charleroi@exemple.be"
+        }
+      ]
+    },
+    8: {
+      nom: "Région 8 – Namur Wavre",
+      sites: [
+        {
+          nom: "CLI Namur",
+          adresse: "Adresse de livraison à compléter",
+          responsable: "Responsable à compléter",
+          mailbox: "mailbox.namur@exemple.be"
+        },
+        {
+          nom: "CLI Wavre",
+          adresse: "Adresse de livraison à compléter",
+          responsable: "Responsable à compléter",
+          mailbox: "mailbox.wavre@exemple.be"
+        }
+      ]
+    },
+    9: {
+      nom: "Région 9 – Liège",
+      sites: [
+        {
+          nom: "CLI Liège",
+          adresse: "Adresse de livraison à compléter",
+          responsable: "Responsable à compléter",
+          mailbox: "mailbox.liege@exemple.be"
+        }
+      ]
+    },
+    10: {
+      nom: "Région 10 – Arlon",
+      sites: [
+        {
+          nom: "CLI Arlon",
+          adresse: "Adresse de livraison à compléter",
+          responsable: "Responsable à compléter",
+          mailbox: "mailbox.arlon@exemple.be"
+        }
+      ]
+    }
+  };
+
+  const infoPanel = document.getElementById("info-panel");
+  const regions = document.querySelectorAll(".region");
+
+  regions.forEach(region => {
+    region.addEventListener("click", () => {
+      const id = region.getAttribute("data-region");
+      const data = regionData[id];
+
+      if (!data) return;
+
+      infoPanel.innerHTML = ""; // reset panneau
+
+      const title = document.createElement("h2");
+      title.innerHTML = `Informations – <span class="highlight-region-name">${data.nom}</span>`;
+      infoPanel.appendChild(title);
+
+      data.sites.forEach((site, index) => {
+        const siteTitle = document.createElement("h3");
+        siteTitle.textContent = `${index + 1}. ${site.nom}`;
+        infoPanel.appendChild(siteTitle);
+
+        const ul = document.createElement("ul");
+
+        const liAdresse = document.createElement("li");
+        liAdresse.textContent = `Adresse de livraison : ${site.adresse}`;
+        ul.appendChild(liAdresse);
+
+        const liResp = document.createElement("li");
+        liResp.textContent = `Responsable : ${site.responsable}`;
+        ul.appendChild(liResp);
+
+        const liMailbox = document.createElement("li");
+        liMailbox.textContent = `MAILbox : ${site.mailbox}`;
+        ul.appendChild(liMailbox);
+
+        infoPanel.appendChild(ul);
       });
     });
-  ]]></script>
+  });
+</script>
 
-</svg>
-
-<div id="info">
-  <h2>Informations région</h2>
-  <p>Cliquez sur une région pour afficher les sites.</p>
-</div>
-
-</div>
+</body>
+</html>
